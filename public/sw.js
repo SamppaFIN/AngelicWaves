@@ -8,7 +8,8 @@ self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim(
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   const url = new URL(request.url);
-  if (request.method !== "GET" || url.origin !== location.origin) return;
+  // The mood trial is large and optional, and looks after its own files.
+  if (request.method !== "GET" || url.origin !== location.origin || /\/mood\/|\.wasm$/.test(url.pathname)) return;
   event.respondWith(url.pathname.includes("/assets/") ? cacheFirst(request) : networkFirst(request));
 });
 

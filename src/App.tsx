@@ -4,6 +4,7 @@ import { useListening } from "./audio/useListening";
 import { usePlayer } from "./audio/usePlayer";
 import type { Session } from "./lib/session";
 import { LanguageContext, MESSAGES, formatNumber } from "./lib/text";
+import { useMood } from "./mood/useMood";
 import { type Settings, loadJournal, loadSettings, saveJournal, saveSettings } from "./lib/storage";
 import { Background } from "./views/Background";
 import { Journal } from "./views/Journal";
@@ -24,6 +25,7 @@ export function App() {
   const [settings, setSettings] = useState(loadSettings);
   const [sessions, setSessions] = useState(loadJournal);
   const listening = useListening(settings);
+  const mood = useMood(settings.mood, listening.status === "listening" ? listening.microphone : null, settings.language);
   const player = usePlayer();
   const sounding = Object.values(player.playing);
 
@@ -90,6 +92,7 @@ export function App() {
         ) : (
           <Listen
             listening={listening}
+            mood={mood}
             player={player}
             settings={settings}
             onSettings={changeSettings}

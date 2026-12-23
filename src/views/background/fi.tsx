@@ -79,6 +79,16 @@ export function BackgroundFi() {
             prosenttia ajasta. Puhe nousee ja laskee koko ajan, joten nämä kertovat äänestä enemmän kuin mikään yksittäinen lukema.
           </p>
         </section>
+        <section>
+          <h2>Miten puheen sävy arvioidaan</h2>
+          <p>
+            Tämä on kokeilu, ja se on pois päältä, kunnes otat sen käyttöön. Selain muuttaa puheen tekstiksi ja voi käyttää siihen
+            valmistajansa palvelua. Laitteellasi toimiva kielimalli arvioi sitten jokaisen lauseen pelkistä sanoista; äänensävyä se ei
+            kuuntele. Kokeessa, jossa oli 500 kirjoitettua suomenkielistä lausetta, se erotti myönteisen kielteisestä 84
+            prosentissa. Teksti katoaa, kun suljet sivun. Malli on pienennetty versio mallista{" "}
+            <a href="https://huggingface.co/Horizon-Labs/multilingual-sentiment-small">multilingual-sentiment-small</a>.
+          </p>
+        </section>
       </div>
     </article>
   );

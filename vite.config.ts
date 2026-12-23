@@ -6,4 +6,5 @@ export default defineConfig({
   // (/AngelicWaves/), on Heroku (/) and on any other static host.
   base: "./",
   plugins: [react()],
+  worker: { format: "es" },
 });

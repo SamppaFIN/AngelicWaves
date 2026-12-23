@@ -9,6 +9,8 @@ export interface Settings {
   sensitivity: "low" | "medium" | "high";
   octaves: boolean;
   language: Language;
+  /** Judge the mood of speech. Off until asked for, as the browser may send speech to a service. */
+  mood: boolean;
 }
 
 const DEFAULT_SETTINGS = { tolerance: 5, sensitivity: "medium", octaves: true } as const;
@@ -53,6 +55,7 @@ export function loadSettings(): Settings {
     sensitivity: (["low", "medium", "high"] as const).find((s) => s === stored.sensitivity) ?? DEFAULT_SETTINGS.sensitivity,
     octaves: typeof stored.octaves === "boolean" ? stored.octaves : DEFAULT_SETTINGS.octaves,
     language: (["en", "fi"] as const).find((l) => l === stored.language) ?? browserLanguage(),
+    mood: stored.mood === true,
   };
 }
 

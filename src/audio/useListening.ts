@@ -181,6 +181,8 @@ export function useListening(settings: Settings) {
     finished,
     live,
     rays: listener.current.rays,
+    /** The open microphone, null when it is off or the demo is on. */
+    microphone: listener.current.microphone,
     /** The pitch history of the latest session. */
     track: run.current.track,
     start,

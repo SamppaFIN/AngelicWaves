@@ -1,3 +1,5 @@
+import moodWorker from "../mood/mood.worker?worker&url";
+
 /** Registers the service worker and stores what this first visit already loaded, so the next one can be offline. */
 export async function enableOffline() {
   if (!("serviceWorker" in navigator)) return;
@@ -11,7 +13,8 @@ export async function enableOffline() {
       .filter((url) => url.startsWith(location.origin) && !url.endsWith("/sw.js"));
     const current = new Set([location.href.split(/[?#]/)[0]!, ...loaded]);
     await cache.addAll([...current]);
-    // Online and up to date: files from older versions can go.
+    // Online and up to date: files from older versions can go. The mood worker is only loaded when it is needed.
+    current.add(new URL(moodWorker, location.href).href);
     for (const request of await cache.keys()) {
       if (request.url.includes("/assets/") && !current.has(request.url)) await cache.delete(request);
     }

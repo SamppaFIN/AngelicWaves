@@ -31,6 +31,11 @@ export class Listener {
     private onLost: () => void,
   ) {}
 
+  /** The open microphone, for others who need to hear the same sound. */
+  get microphone(): MediaStreamTrack | null {
+    return this.#stream?.getAudioTracks()[0] ?? null;
+  }
+
   /** Resolves to "listening", to "cancelled" if stopped meanwhile, or to what went wrong. */
   async start(source: Source): Promise<"listening" | "cancelled" | ListenError> {
     this.stop();

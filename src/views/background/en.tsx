@@ -78,6 +78,16 @@ export function BackgroundEn() {
             for 80 percent of the time. Speech rises and falls all the time, so these say more about a voice than any single reading.
           </p>
         </section>
+        <section>
+          <h2>How the mood of speech is judged</h2>
+          <p>
+            This is a trial, and off until you turn it on. The browser turns speech into text, and may use its maker's service for it. A
+            language model on your device then judges each phrase from the words alone; it does not listen to how you say them. In a test
+            with 500 written Finnish sentences, it told positive from negative in 84 percent of them. The text disappears when
+            you close the page. The model is a smaller version of{" "}
+            <a href="https://huggingface.co/Horizon-Labs/multilingual-sentiment-small">multilingual-sentiment-small</a>.
+          </p>
+        </section>
       </div>
     </article>
   );

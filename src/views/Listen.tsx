@@ -6,6 +6,7 @@ import type { Listening, Snapshot } from "../audio/useListening";
 import type { Player } from "../audio/usePlayer";
 import { Echo } from "../components/Echo";
 import { Halo } from "../components/Halo";
+import { MoodPanel } from "../components/MoodPanel";
 import { PitchChart } from "../components/PitchChart";
 import { ShareButton } from "../components/ShareButton";
 import { Totals } from "../components/Totals";
@@ -13,11 +14,13 @@ import { VoiceFigures } from "../components/VoiceFigures";
 import { MAX_NOTE, type Session } from "../lib/session";
 import type { Settings } from "../lib/storage";
 import { useText } from "../lib/text";
+import type { MoodState } from "../mood/useMood";
 
 const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
 
 interface ListenProps {
   listening: Listening;
+  mood: MoodState;
   player: Player;
   settings: Settings;
   onSettings: (settings: Settings) => void;
@@ -26,11 +29,20 @@ interface ListenProps {
   onSave: (session: Session) => boolean;
 }
 
-export function Listen({ listening, player, settings, onSettings, saved, onSave }: ListenProps) {
+export function Listen({ listening, mood, player, settings, onSettings, saved, onSave }: ListenProps) {
   const { t, num } = useText();
   const { status, source, error, snapshot, finished, live, rays, track, start, stop } = listening;
   const on = status === "listening";
   const { hz, match, last, held } = snapshot;
+  const moodPanel = (
+    <MoodPanel
+      state={mood}
+      enabled={settings.mood}
+      onEnable={(enabled) => onSettings({ ...settings, mood: enabled })}
+      listening={on && source === "microphone"}
+      wordless={snapshot.voice !== null && snapshot.seconds > 15}
+    />
+  );
 
   return (
     <div className="listen">
@@ -96,17 +108,20 @@ export function Listen({ listening, player, settings, onSettings, saved, onSave 
             </h2>
             <PitchChart track={track} voice={snapshot.voice} seconds={snapshot.seconds} live />
             {snapshot.voice && <VoiceFigures voice={snapshot.voice} />}
+            {settings.mood && source === "microphone" && moodPanel}
             <Totals totals={snapshot.totals} all />
           </>
         ) : (
           !finished && (
             <p className="small">
-              {t.about} {t.privacy}
+              {t.about} {settings.mood ? t.moodSent : t.privacy}
             </p>
           )
         )}
 
+        {finished && mood.phrases.length > 0 && moodPanel}
         {!finished && <ChurchSounds player={player} />}
+        {!finished && !on && moodPanel}
         {!finished && <SettingsPanel settings={settings} onChange={onSettings} />}
       </section>
 

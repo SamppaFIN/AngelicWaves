@@ -15,6 +15,9 @@
   --ring: #b3201a;
   --ray: light-dark(#8f5a63, #b7788a);
   --curve: light-dark(#23388f, #f3c6b9);
+  --positive: light-dark(#2f4fc4, #7088ee);
+  --neutral: light-dark(#a08c90, #8d7680);
+  --negative: light-dark(#c4261d, #e8603f);
   --button: light-dark(#23388f, #f3c6b9);
   --on-button: light-dark(#fff5ef, #2a0d1a);
   --display: "Grenze Gotisch Variable", "Iowan Old Style", Georgia, serif;
@@ -537,6 +540,102 @@ nav a[aria-current] {
 }
 .sessions .figures {
   margin-top: 10px;
+}
+
+/* Mood of speech */
+.mood {
+  display: grid;
+  gap: 12px;
+}
+.panel .mood h2 {
+  justify-content: flex-start;
+  gap: 10px;
+}
+.tag {
+  padding: 2px 10px;
+  border: 1.5px solid var(--soft);
+  border-radius: 999px;
+  color: var(--soft);
+  font: 600 0.8rem/1.4 "Instrument Sans Variable", system-ui, sans-serif;
+}
+.terms {
+  display: grid;
+  gap: 6px;
+  padding-left: 1.1em;
+  list-style: disc;
+  font-size: 0.95rem;
+}
+.mood progress {
+  display: block;
+  width: 100%;
+  height: 8px;
+  margin-bottom: 8px;
+  accent-color: var(--curve);
+}
+.mostly {
+  font-size: 1.15rem;
+  font-weight: 650;
+}
+.shares {
+  display: grid;
+  gap: 8px;
+}
+.share-bar {
+  display: flex;
+  gap: 2px;
+  height: 12px;
+}
+.share-bar span {
+  border-radius: 3px;
+  background: var(--neutral);
+}
+.share-bar .positive {
+  background: var(--positive);
+}
+.share-bar .negative {
+  background: var(--negative);
+}
+.share-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  font-size: 0.9rem;
+}
+.share-key li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.sign {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--neutral);
+  border-radius: 50%;
+  font-weight: 700;
+  line-height: 1;
+}
+.sign.positive {
+  border-color: var(--positive);
+}
+.sign.negative {
+  border-color: var(--negative);
+}
+.phrases {
+  display: grid;
+  gap: 8px;
+}
+.phrases li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  overflow-wrap: anywhere;
+}
+.phrases .partial {
+  padding-left: 32px;
+  color: var(--soft);
 }
 
 .settings summary {

@@ -1,5 +1,7 @@
 import { createContext, useContext, useMemo } from "react";
 import type { ListenError } from "../audio/listener";
+import type { Mood } from "../mood/mood.worker";
+import type { RecogniserError } from "../mood/recogniser";
 import { formatDate, formatDuration } from "./session";
 
 export type Language = "en" | "fi";
@@ -69,6 +71,27 @@ interface Messages {
   cantSave: string;
   save: string;
   discard: string;
+
+  moodTitle: string;
+  trial: string;
+  moodIntro: string;
+  moodService: string;
+  moodDownload: string;
+  moodPermission: string;
+  moodOn: string;
+  moodOff: string;
+  moodIsOn: string;
+  moodUnsupported: string;
+  moodLoading: (percent: number) => string;
+  moodFailed: string;
+  moodRetry: string;
+  moodErrors: Record<RecogniserError, string>;
+  moodWaiting: string;
+  moodNoWords: string;
+  moodSent: string;
+  moodNotKept: string;
+  moods: Record<Mood, string>;
+  mostly: Record<Mood | "mixed", string>;
 
   churchTitle: string;
   approx: string;
@@ -205,6 +228,33 @@ const en: Messages = {
   save: "Save to journal",
   discard: "Discard",
 
+  moodTitle: "Mood of speech",
+  trial: "trial",
+  moodIntro: "Judges from the words whether the talk is positive, neutral or negative. It can be wrong, and it misses sarcasm.",
+  moodService: "Your browser turns the speech into text, and may send the sound to its maker (Google or Apple, for example).",
+  moodDownload: "The mood is judged on this device. That needs a one-time download of about 70 MB, so use Wi-Fi.",
+  moodPermission: "Ask the others before you listen to them.",
+  moodOn: "Turn on and download",
+  moodOff: "Turn off and free the space",
+  moodIsOn: "On. Start listening and talk.",
+  moodUnsupported: "This browser can't turn speech into text. Try Chrome, Edge or Safari.",
+  moodLoading: (percent) => `Getting the mood model ready: ${percent} %`,
+  moodFailed: "The mood model didn't load. Check the connection and the free space on the device.",
+  moodRetry: "Try again",
+  moodErrors: {
+    blocked: "The browser doesn't allow speech recognition on this page. Check the microphone permission.",
+    microphone: "Speech recognition can't use the microphone in this browser. The pitch is still measured.",
+    language: "This browser can't recognise English.",
+    network: "Speech recognition has no connection. The pitch is still measured.",
+    failed: "Speech recognition stopped working. The pitch is still measured.",
+  },
+  moodWaiting: "Waiting for words.",
+  moodNoWords: "Your voice is heard, but no words are coming through. The phone may be giving the microphone only to the pitch meter.",
+  moodSent: "The pitch is measured on this device. The browser may send the speech to its maker's service to turn it into text.",
+  moodNotKept: "The text is not saved.",
+  moods: { positive: "Positive", neutral: "Neutral", negative: "Negative" },
+  mostly: { positive: "Mostly positive", neutral: "Mostly neutral", negative: "Mostly negative", mixed: "Both positive and negative" },
+
   churchTitle: "Sounds of the church",
   approx: "about",
   churchNote: "Made by the app, not recordings.",
@@ -340,6 +390,33 @@ const fi: Messages = {
   cantSave: "Selain ei anna sivun tallentaa mitään, joten istuntoa ei voi tallentaa. Voit silti jakaa sen linkkinä.",
   save: "Tallenna päiväkirjaan",
   discard: "Hylkää",
+
+  moodTitle: "Puheen sävy",
+  trial: "kokeilu",
+  moodIntro: "Arvioi sanoista, onko puhe myönteistä, neutraalia vai kielteistä. Se voi erehtyä, eikä se ymmärrä ivaa.",
+  moodService: "Selaimesi muuttaa puheen tekstiksi ja voi lähettää äänen valmistajalleen (esimerkiksi Googlelle tai Applelle).",
+  moodDownload: "Sävy arvioidaan tällä laitteella. Sitä varten ladataan kerran noin 70 Mt, joten käytä Wi-Fiä.",
+  moodPermission: "Kysy muilta lupa, ennen kuin kuuntelet heitä.",
+  moodOn: "Ota käyttöön ja lataa",
+  moodOff: "Poista käytöstä ja vapauta tila",
+  moodIsOn: "Päällä. Aloita kuuntelu ja puhu.",
+  moodUnsupported: "Tämä selain ei osaa muuttaa puhetta tekstiksi. Kokeile Chromea, Edgeä tai Safaria.",
+  moodLoading: (percent) => `Sävyn arviointia valmistellaan: ${percent} %`,
+  moodFailed: "Sävyn arviointi ei latautunut. Tarkista yhteys ja laitteen vapaa tila.",
+  moodRetry: "Yritä uudelleen",
+  moodErrors: {
+    blocked: "Selain ei salli puheentunnistusta tällä sivulla. Tarkista mikrofonin lupa.",
+    microphone: "Puheentunnistus ei saa mikrofonia käyttöönsä tässä selaimessa. Äänen korkeus mitataan silti.",
+    language: "Tämä selain ei tunnista suomea.",
+    network: "Puheentunnistus ei saa yhteyttä. Äänen korkeus mitataan silti.",
+    failed: "Puheentunnistus lakkasi toimimasta. Äänen korkeus mitataan silti.",
+  },
+  moodWaiting: "Odotan sanoja.",
+  moodNoWords: "Äänesi kuuluu, mutta sanoja ei tule. Voi olla, että puhelin antaa mikrofonin vain korkeuden mittaukselle.",
+  moodSent: "Äänen korkeus mitataan tällä laitteella. Selain voi lähettää puheen valmistajansa palveluun tekstiksi muutettavaksi.",
+  moodNotKept: "Tekstiä ei tallenneta.",
+  moods: { positive: "Myönteinen", neutral: "Neutraali", negative: "Kielteinen" },
+  mostly: { positive: "Enimmäkseen myönteistä", neutral: "Enimmäkseen neutraalia", negative: "Enimmäkseen kielteistä", mixed: "Sekä myönteistä että kielteistä" },
 
   churchTitle: "Kirkon ääniä",
   approx: "noin",
