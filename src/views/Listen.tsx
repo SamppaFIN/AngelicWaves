@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { CHURCH_SOUNDS } from "../audio/church";
 import type { ListenError } from "../audio/listener";
 import { type Match, octaveLabel, toneName } from "../audio/tones";
 import type { Heard, Listening } from "../audio/useListening";
@@ -107,6 +108,7 @@ export function Listen({ listening, player, settings, onSettings, saved, onSave 
           !finished && <p className="small">Tap a number on the halo to hear that tone. Sound is measured on this device: nothing is recorded or sent anywhere.</p>
         )}
 
+        {!finished && <ChurchSounds player={player} />}
         {!finished && <SettingsPanel settings={settings} onChange={onSettings} />}
       </section>
 
@@ -203,6 +205,29 @@ function Finished({ session, saved, onSave, onClose }: FinishedProps) {
         </>
       )}
     </div>
+  );
+}
+
+function ChurchSounds({ player }: { player: Player }) {
+  return (
+    <section className="church" aria-labelledby="church">
+      <h2 id="church">Sounds of the church</h2>
+      <div className="church-grid">
+        {CHURCH_SOUNDS.map(({ id, hz, about, name, detail, bell }) => (
+          <button key={id} aria-pressed={id in player.playing} onClick={() => player.toggle(id, hz, bell ?? "organ")}>
+            <span className="church-hz">
+              {about && <span className="about">about </span>}
+              {hz} Hz
+            </span>
+            <span className="church-name">{name}</span>
+            <span className="church-detail">{detail}</span>
+          </button>
+        ))}
+      </div>
+      <p className="small">
+        Made by the app, not recordings. <a href="#/background">Where the numbers come from</a>
+      </p>
+    </section>
   );
 }
 

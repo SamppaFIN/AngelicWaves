@@ -402,6 +402,42 @@ nav a[aria-current] {
   color: var(--soft);
 }
 
+.church {
+  display: grid;
+  gap: 12px;
+}
+.church-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
+  gap: 10px;
+}
+.church-grid button {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 3px;
+  padding: 11px 14px 13px;
+  border-color: var(--line);
+  border-radius: 14px;
+  text-align: left;
+  font-weight: 400;
+}
+.church-hz {
+  font-size: 1.15rem;
+  font-weight: 650;
+}
+.about {
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+.church-name {
+  font-weight: 600;
+}
+.church-detail {
+  font-size: 0.875rem;
+  line-height: 1.3;
+}
+
 .settings summary {
   min-height: 44px;
   display: inline-flex;

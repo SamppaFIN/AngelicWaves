@@ -28,6 +28,17 @@ export function Background() {
           </p>
         </section>
         <section>
+          <h2>Pitches used in churches</h2>
+          <p>
+            Churches never shared one sacred frequency; each organ had its own pitch. German organs of Bach's time had an A of{" "}
+            <a href="https://en.wikipedia.org/wiki/Concert_pitch">roughly 460 to 470 Hz</a>, the tuning fork of the Versailles chapel
+            organ gives 390 Hz, and baroque ensembles have now agreed on 415 Hz. For bells the number is the strike note, the pitch you
+            hear: <a href="https://de.wikipedia.org/wiki/Petersglocke">a C for St. Peter's Bell in Cologne</a> and{" "}
+            <a href="https://en.wikipedia.org/wiki/Bells_of_Notre-Dame_de_Paris">an F♯ for Emmanuel in Notre-Dame</a>. The hertz for
+            both bells are worked out from those notes.
+          </p>
+        </section>
+        <section>
           <h2>What has been studied</h2>
           <p>
             Little, and in small groups. In{" "}

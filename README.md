@@ -6,7 +6,7 @@ Live at <https://samppafin.github.io/AngelicWaves/>. It runs entirely in the bro
 
 ## What it does
 
-- **Listen**: measures the pitch from the microphone and shows it on a dial. Hold a tone and the ring fills. There is a demo for devices without a microphone.
+- **Listen**: measures the pitch from the microphone and shows it on a dial. Hold a tone and the ring fills. There is a demo for devices without a microphone. Buttons play pitches used in churches, from today's organ A to the bells of Cologne and Notre-Dame.
 - **Tones**: plays each tone, all five together, or any frequency from 100 to 1200 Hz.
 - **Journal**: keeps your sessions and notes in this browser. A session can be shared as a link; the data is in the link itself, so no server is needed.
 - **Background**: where the tones come from, and what is and isn't known about them.
@@ -35,6 +35,7 @@ Browsers allow the microphone only over https or on localhost.
 | `src/audio/tones.ts` | The five tones, and matching a pitch to them |
 | `src/audio/holds.ts` | How long each tone has been held |
 | `src/audio/listener.ts` | Microphone and demo signal |
+| `src/audio/church.ts` | The church sounds: pitches and bell partials |
 | `src/audio/player.ts` | Tone playback |
 | `src/lib/` | Sessions, share links, storage, offline use |
 | `src/views/`, `src/components/` | The interface |
