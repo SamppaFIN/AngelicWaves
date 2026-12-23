@@ -311,6 +311,9 @@ nav a[aria-current] {
   font-size: 0.36em;
   letter-spacing: 0;
 }
+.last .reading {
+  opacity: 0.7;
+}
 .verdict {
   font: 600 6.4cqw/1.2 var(--display);
 }

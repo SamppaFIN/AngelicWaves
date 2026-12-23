@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { ListenError } from "../audio/listener";
 import { type Match, octaveLabel, toneName } from "../audio/tones";
-import type { Listening } from "../audio/useListening";
+import type { Heard, Listening } from "../audio/useListening";
 import type { Player } from "../audio/usePlayer";
 import { Echo } from "../components/Echo";
 import { Halo } from "../components/Halo";
@@ -37,7 +37,7 @@ interface ListenProps {
 export function Listen({ listening, player, settings, onSettings, saved, onSave }: ListenProps) {
   const { status, source, error, snapshot, finished, live, rays, start, stop } = listening;
   const on = status === "listening";
-  const { hz, match, held } = snapshot;
+  const { hz, match, last, held } = snapshot;
 
   return (
     <div className="listen">
@@ -50,6 +50,13 @@ export function Listen({ listening, player, settings, onSettings, saved, onSave 
               </p>
               <p className="verdict">{match?.hit ? toneName(match.tone) : "\u00a0"}</p>
             </>
+          ) : last ? (
+            <div className="last">
+              <p className="reading">
+                {last.hz.toFixed(1)} <span>Hz</span>
+              </p>
+              <p className="verdict">Last heard</p>
+            </div>
           ) : (
             <Echo awake={on} />
           )}
@@ -61,7 +68,7 @@ export function Listen({ listening, player, settings, onSettings, saved, onSave 
           <Finished key={finished.startedAt} session={finished} saved={saved} onSave={onSave} onClose={listening.clearFinished} />
         ) : (
           <>
-            <Guidance listening={on} match={hz ? match : null} held={held} demo={source === "demo"} trouble={snapshot.trouble} octaves={settings.octaves} />
+            <Guidance listening={on} match={hz ? match : null} last={last} held={held} demo={source === "demo"} trouble={snapshot.trouble} octaves={settings.octaves} />
             {error && (
               <div className="notice" role="alert">
                 <strong>{ERRORS[error][0]}</strong>
@@ -110,16 +117,21 @@ export function Listen({ listening, player, settings, onSettings, saved, onSave 
   );
 }
 
+/** "528 Hz", or "528 Hz, one octave below at 264 Hz". */
+const toneAt = ({ tone, octave, target }: Match) =>
+  `${tone} Hz${octave ? `, ${octaveLabel(octave)} at ${+target.toFixed(1)} Hz` : ""}`;
+
 interface GuidanceProps {
   listening: boolean;
   match: Match | null;
+  last: Heard | null;
   held: number;
   demo: boolean;
   trouble: "silent" | "unclear" | null;
   octaves: boolean;
 }
 
-function Guidance({ listening, match, held, demo, trouble, octaves }: GuidanceProps) {
+function Guidance({ listening, match, last, held, demo, trouble, octaves }: GuidanceProps) {
   let title = "Find the five tones";
   let text = "Hum, sing, whistle or play a note, and the halo shows how close you are.";
   if (listening && match) {
@@ -130,9 +142,12 @@ function Guidance({ listening, match, held, demo, trouble, octaves }: GuidancePr
     } else {
       const distance = Math.abs(match.offset);
       title = `Slide ${match.offset > 0 ? "down" : "up"} ${distance.toFixed(distance < 10 ? 1 : 0)} Hz`;
-      text = `The nearest tone is ${match.tone} Hz${match.octave ? `, sung ${octaveLabel(match.octave)} at ${+match.target.toFixed(1)} Hz` : ""}.`;
+      text = `The nearest tone is ${toneAt(match)}.`;
       if (!octaves && distance > 150) text += " You can also count other octaves in the settings.";
     }
+  } else if (last) {
+    title = `Last heard ${last.hz.toFixed(1)} Hz`;
+    text = last.match.hit ? `That was ${toneAt(last.match)}.` : `The nearest tone is ${toneAt(last.match)}.`;
   } else if (listening && trouble === "silent") {
     title = "Very little sound is coming in";
     text = "Move closer to the microphone, or set its sensitivity to high below.";

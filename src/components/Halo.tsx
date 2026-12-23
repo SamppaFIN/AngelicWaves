@@ -13,6 +13,9 @@ const LABELS = 0.92;
 /** Seconds of holding that fill the ring once. */
 const FULL_HOLD = 10;
 
+/** Strength of the bead when it marks the last note instead of a sounding one. */
+const FADED = 0.45;
+
 const angleOf = (hz: number) => (haloTurn(hz) - 0.25) * 2 * Math.PI;
 
 interface HaloProps {
@@ -31,14 +34,16 @@ export function Halo({ live, rays, active, player, children }: HaloProps) {
     const element = canvas.current!;
     const context = element.getContext("2d")!;
     const smooth = new Float32Array(RAY_COUNT);
-    let bead = angleOf(432);
-    let beadShown = 0;
+    const before = live.current.last;
+    let bead = angleOf(before?.hz ?? 432);
+    let beadShown = before ? FADED : 0;
     let frame = 0;
     let size = 0;
     let colours = readColours(element);
 
     const draw = () => {
-      const { hz, match, held } = live.current;
+      const { hz, match, last, held } = live.current;
+      const shown = hz || last?.hz || 0;
       const half = size / 2;
       context.setTransform(1, 0, 0, 1, 0, 0);
       context.clearRect(0, 0, element.width, element.height);
@@ -61,11 +66,11 @@ export function Halo({ live, rays, active, player, children }: HaloProps) {
         ray(context, angleOf(tone.hz), half * DISC, half * 0.785, half * (hit ? 0.045 : 0.022), hit ? colours.accent : colours.ink);
       }
 
-      // The bead: the note being heard.
-      beadShown += ((hz ? 1 : 0) - beadShown) * 0.2;
-      if (hz) {
+      // The bead: the note being heard, or faintly the last one.
+      beadShown += ((hz ? 1 : last ? FADED : 0) - beadShown) * 0.2;
+      if (shown) {
         const turn = Math.PI * 2;
-        const gap = (((angleOf(hz) - bead + Math.PI) % turn) + turn) % turn;
+        const gap = (((angleOf(shown) - bead + Math.PI) % turn) + turn) % turn;
         bead += (gap - Math.PI) * 0.35;
       }
       if (beadShown > 0.01) {

@@ -11,6 +11,8 @@ const INTERVAL = 0.02;
 export interface Reading extends Pitch {
   /** Time in seconds. */
   time: number;
+  /** The pitch has lasted for a few measurements, so it is not a stray one at the edge of a syllable. */
+  steady: boolean;
 }
 
 /** Reads sound from the microphone (or the built-in demo signal) and measures it about 30 times a second. */
@@ -106,7 +108,7 @@ export class Listener {
       foldSpectrum(decibels, context.sampleRate, this.rays);
       const { hz, level } = detectPitch(samples, context.sampleRate, { minLevel: this.minLevel });
       recent = hz ? [...recent.slice(-4), hz] : [];
-      this.onReading({ hz: median(recent), level, time });
+      this.onReading({ hz: median(recent), level, time, steady: recent.length >= 3 });
     };
     tick();
   }

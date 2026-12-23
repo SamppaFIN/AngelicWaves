@@ -11,9 +11,16 @@ const TEXT_INTERVAL = 0.1;
 /** Seconds without a note before offering help. */
 const QUIET_AFTER = 7;
 
+export interface Heard {
+  hz: number;
+  match: Match;
+}
+
 export interface Live {
   hz: number;
   match: Match | null;
+  /** The latest steady pitch. Stays after the sound ends, as speech is mostly gaps. */
+  last: Heard | null;
   /** Length of the current hold in seconds. */
   held: number;
 }
@@ -25,7 +32,7 @@ export interface Snapshot extends Live {
   trouble: "silent" | "unclear" | null;
 }
 
-const NOTHING: Snapshot = { hz: 0, match: null, held: 0, totals: [], seconds: 0, trouble: null };
+const NOTHING: Snapshot = { hz: 0, match: null, last: null, held: 0, totals: [], seconds: 0, trouble: null };
 
 export type Status = "idle" | "starting" | "listening";
 
@@ -50,18 +57,20 @@ export function useListening(settings: Settings) {
       setFinished({ startedAt, seconds: performance.now() / 1000 - start, totals, note: "" });
     }
     run.current.start = 0;
-    live.current = NOTHING;
-    setSnapshot(NOTHING);
+    const stopped = { ...NOTHING, last: source === "microphone" ? live.current.last : null };
+    live.current = stopped;
+    setSnapshot(stopped);
     setStatus("idle");
   }, []);
 
   listener.current ??= new Listener(
-    ({ hz, level, time }) => {
+    ({ hz, level, time, steady }) => {
       const now = run.current;
       if (!now.start) return;
       const match = hz ? nearestTone(hz, options.current) : null;
       const held = now.tracker.add(match, hz, time);
-      live.current = { hz, match, held };
+      const last = match && steady ? { hz, match } : live.current.last;
+      live.current = { hz, match, last, held };
       now.peak = Math.max(now.peak, level);
       if (hz) [now.lastNote, now.peak] = [time, 0];
       if (time - now.lastText < TEXT_INTERVAL) return;
@@ -88,6 +97,8 @@ export function useListening(settings: Settings) {
   const start = useCallback(async (from: Source) => {
     setError(null);
     setFinished(null);
+    live.current = NOTHING;
+    setSnapshot(NOTHING);
     setSource(from);
     setStatus("starting");
     const result = await listener.current!.start(from);
