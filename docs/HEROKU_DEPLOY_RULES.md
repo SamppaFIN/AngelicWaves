@@ -31,14 +31,14 @@ brdc:
     - heroku-postbuild: npm run build
     - start: node server.js
   - Procfile: web: npm run start
-  - server.js: Express static server serving dist/ with SPA fallback
+  - server.js: Express static server serving dist/
 - Environment:
-  - Node 18+ on Heroku (set in Settings → Buildpacks if needed)
+  - Node 22 or 24, picked from "engines" in package.json
+  - No config vars needed (VITE_PUBLIC_BASE is no longer used)
 - Common failure modes (H10 App crashed):
   - Missing start script → add start
   - No build step → add heroku-postbuild
   - Serving wrong directory → ensure vite build outputs to dist/ and server serves that folder
-  - Dynamic routes 404 → add SPA fallback to index.html
 - Redeploy steps:
   1. git push heroku main (or set GitHub integration and click Deploy)
   2. Check logs: heroku logs --tail

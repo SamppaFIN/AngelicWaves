@@ -1,24 +1,10 @@
-// Minimal static server for Heroku (ESM)
-import express from 'express';
-import path from 'path';
-import { fileURLToPath } from 'url';
+// Static server for Heroku. GitHub Pages does not use this file.
+import path from "node:path";
+import express from "express";
 
 const app = express();
 const port = process.env.PORT || 5000;
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+app.use(express.static(path.join(import.meta.dirname, "dist")));
 
-const distDir = path.join(__dirname, 'dist');
-app.use(express.static(distDir));
-
-// SPA fallback
-app.get('*', (_req, res) => {
-  res.sendFile(path.join(distDir, 'index.html'));
-});
-
-app.listen(port, () => {
-  console.log(`AngelicVoices static server listening on ${port}`);
-});
-
-
+app.listen(port, () => console.log(`AngelicVoices listening on ${port}`));
