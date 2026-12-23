@@ -1,4 +1,5 @@
 import { type Session, parseSession } from "./session";
+import type { Language } from "./text";
 
 const JOURNAL = "angelic-voices:journal";
 const SETTINGS = "angelic-voices:settings";
@@ -7,9 +8,14 @@ export interface Settings {
   tolerance: 2 | 5 | 7;
   sensitivity: "low" | "medium" | "high";
   octaves: boolean;
+  language: Language;
 }
 
-export const DEFAULT_SETTINGS: Settings = { tolerance: 5, sensitivity: "medium", octaves: true };
+const DEFAULT_SETTINGS = { tolerance: 5, sensitivity: "medium", octaves: true } as const;
+
+/** Finnish when the browser prefers it to English. */
+const browserLanguage = (): Language =>
+  navigator.languages.map((tag) => tag.slice(0, 2)).find((tag) => tag === "fi" || tag === "en") === "fi" ? "fi" : "en";
 
 function read(key: string): unknown {
   try {
@@ -46,6 +52,7 @@ export function loadSettings(): Settings {
     tolerance: ([2, 5, 7] as const).find((t) => t === stored.tolerance) ?? DEFAULT_SETTINGS.tolerance,
     sensitivity: (["low", "medium", "high"] as const).find((s) => s === stored.sensitivity) ?? DEFAULT_SETTINGS.sensitivity,
     octaves: typeof stored.octaves === "boolean" ? stored.octaves : DEFAULT_SETTINGS.octaves,
+    language: (["en", "fi"] as const).find((l) => l === stored.language) ?? browserLanguage(),
   };
 }
 

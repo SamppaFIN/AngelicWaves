@@ -1,15 +1,17 @@
 import { useState } from "react";
-import { TONES, noteLabel } from "../audio/tones";
+import { TONES } from "../audio/tones";
 import type { Player } from "../audio/usePlayer";
+import { useText } from "../lib/text";
 
 const FREE = "free";
-const ALL = Object.fromEntries(TONES.map(({ hz }) => [String(hz), hz]));
+const ALL = Object.fromEntries(TONES.map((hz) => [String(hz), hz]));
 
 export function Tones({ player }: { player: Player }) {
+  const { t, note } = useText();
   const { playing, set, toggle, volume, setVolume } = player;
   const [free, setFree] = useState(440);
   const freeOn = FREE in playing;
-  const allOn = TONES.every(({ hz }) => String(hz) in playing);
+  const allOn = TONES.every((hz) => String(hz) in playing);
 
   const changeFree = (hz: number) => {
     setFree(hz);
@@ -19,37 +21,37 @@ export function Tones({ player }: { player: Player }) {
   return (
     <div className="tones">
       <header className="page-head">
-        <h1>Hear the tones</h1>
-        <p>Play one to learn its pitch, then find it with your voice. Start with the volume low: steady tones sound louder than music.</p>
+        <h1>{t.tonesTitle}</h1>
+        <p>{t.tonesIntro}</p>
       </header>
 
       <div className="altar">
-        {TONES.map(({ hz, name, tradition }) => (
+        {TONES.map((hz) => (
           <button key={hz} className="arch" aria-pressed={String(hz) in playing} onClick={() => toggle(String(hz), hz)}>
             <span className="arch-hz">{hz}</span>
-            <span className="arch-name">{name}</span>
-            <span className="arch-text">{tradition}</span>
-            <span className="arch-note">{noteLabel(hz)}</span>
-            <span className="arch-state">{String(hz) in playing ? "Stop" : "Play"}</span>
+            <span className="arch-name">{t.tones[hz]![0]}</span>
+            <span className="arch-text">{t.tones[hz]![1]}</span>
+            <span className="arch-note">{note(hz)}</span>
+            <span className="arch-state">{String(hz) in playing ? t.stop : t.play}</span>
           </button>
         ))}
       </div>
 
       <div className="mixer">
         <div className="field">
-          <label htmlFor="volume">Volume</label>
+          <label htmlFor="volume">{t.volume}</label>
           <input id="volume" type="range" min={0} max={1} step={0.01} value={volume} onChange={(e) => setVolume(+e.target.value)} />
           <button aria-pressed={allOn} onClick={() => set(allOn ? {} : ALL)}>
-            {allOn ? "Stop all five" : "Play all five together"}
+            {allOn ? t.stopAll : t.playAll}
           </button>
         </div>
         <div className="field">
           <label htmlFor="free">
-            Any frequency: <strong>{free} Hz</strong> <span className="small">{noteLabel(free)}</span>
+            {t.anyFrequency} <strong>{free} Hz</strong> <span className="small">{note(free)}</span>
           </label>
           <input id="free" type="range" min={100} max={1200} value={free} onChange={(e) => changeFree(+e.target.value)} />
           <button aria-pressed={freeOn} onClick={() => toggle(FREE, free)}>
-            {freeOn ? "Stop" : `Play ${free} Hz`}
+            {freeOn ? t.stop : t.playHz(free)}
           </button>
         </div>
       </div>

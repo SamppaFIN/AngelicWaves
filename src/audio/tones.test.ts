@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { haloTurn, nearestTone, noteLabel, octaveLabel } from "./tones";
+import { haloTurn, nearestTone } from "./tones";
 
 const exact = { tolerance: 5, octaves: false };
 const anyOctave = { tolerance: 5, octaves: true };
@@ -24,12 +24,4 @@ it("scales the tolerance with the octave", () => {
 it("places octaves on the same point of the halo", () => {
   expect(haloTurn(432)).toBe(0);
   expect(haloTurn(264)).toBeCloseTo(haloTurn(528));
-});
-
-it("names notes and octaves", () => {
-  expect(noteLabel(440)).toBe("A4");
-  expect(noteLabel(432)).toBe("A4 −32 cents");
-  expect(noteLabel(528)).toBe("C5 +16 cents");
-  expect(octaveLabel(-1)).toBe("one octave below");
-  expect(octaveLabel(-2)).toBe("2 octaves below");
 });

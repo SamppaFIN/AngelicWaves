@@ -1,19 +1,17 @@
 import { decodeSession } from "../lib/session";
+import { useText } from "../lib/text";
 import { SessionBody } from "./Journal";
 
 export function Shared({ code }: { code: string }) {
+  const { t } = useText();
   const session = decodeSession(code);
   return (
     <div className="journal">
       <header className="page-head">
-        <h1>{session ? "A shared session" : "This link is incomplete"}</h1>
-        <p>
-          {session
-            ? "Someone held these tones and sent you the result."
-            : "The session is stored in the link itself, and part of it is missing. Ask for the link again, and copy all of it."}
-        </p>
+        <h1>{session ? t.sharedTitle : t.brokenTitle}</h1>
+        <p>{session ? t.sharedText : t.brokenText}</p>
         <a className="button primary" href="#/">
-          Try it yourself
+          {t.tryIt}
         </a>
       </header>
       {session && (

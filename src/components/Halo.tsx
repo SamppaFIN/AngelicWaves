@@ -4,6 +4,7 @@ import { RAY_COUNT } from "../audio/listener";
 import { TONES, haloTurn } from "../audio/tones";
 import type { Player } from "../audio/usePlayer";
 import type { Live } from "../audio/useListening";
+import { useText } from "../lib/text";
 
 /** Radii as a share of half the halo's width. */
 const DISC = 0.58;
@@ -28,6 +29,7 @@ interface HaloProps {
 
 /** The dial. One turn is one octave, so a deep voice and a whistle land on the same ray. */
 export function Halo({ live, rays, active, player, children }: HaloProps) {
+  const { t } = useText();
   const canvas = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -62,8 +64,8 @@ export function Halo({ live, rays, active, player, children }: HaloProps) {
 
       // The five tones.
       for (const tone of TONES) {
-        const hit = match?.hit && match.tone === tone.hz;
-        ray(context, angleOf(tone.hz), half * DISC, half * 0.785, half * (hit ? 0.045 : 0.022), hit ? colours.accent : colours.ink);
+        const hit = match?.hit && match.tone === tone;
+        ray(context, angleOf(tone), half * DISC, half * 0.785, half * (hit ? 0.045 : 0.022), hit ? colours.accent : colours.ink);
       }
 
       // The bead: the note being heard, or faintly the last one.
@@ -121,7 +123,7 @@ export function Halo({ live, rays, active, player, children }: HaloProps) {
       <div className="disc" />
       <canvas ref={canvas} aria-hidden="true" />
       <div className="centre">{children}</div>
-      {TONES.map(({ hz, name }) => {
+      {TONES.map((hz) => {
         const angle = angleOf(hz);
         const id = String(hz);
         const on = id in player.playing;
@@ -130,7 +132,7 @@ export function Halo({ live, rays, active, player, children }: HaloProps) {
             key={hz}
             className="tone-label"
             aria-pressed={on}
-            aria-label={`Play ${hz} Hz, ${name}`}
+            aria-label={t.playTone(hz, t.tones[hz]![0])}
             style={{ left: `${50 + Math.cos(angle) * LABELS * 50}%`, top: `${50 + Math.sin(angle) * LABELS * 50}%` }}
             onClick={() => player.toggle(id, hz)}
           >

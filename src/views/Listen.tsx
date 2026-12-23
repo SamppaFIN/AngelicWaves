@@ -1,27 +1,18 @@
 import { useState } from "react";
 import { CHURCH_SOUNDS } from "../audio/church";
-import type { ListenError } from "../audio/listener";
-import { type Match, octaveLabel, toneName } from "../audio/tones";
-import type { Heard, Listening } from "../audio/useListening";
+import type { Match } from "../audio/tones";
+import type { PitchTrack } from "../audio/track";
+import type { Listening, Snapshot } from "../audio/useListening";
 import type { Player } from "../audio/usePlayer";
 import { Echo } from "../components/Echo";
 import { Halo } from "../components/Halo";
+import { PitchChart } from "../components/PitchChart";
 import { ShareButton } from "../components/ShareButton";
 import { Totals } from "../components/Totals";
-import { MAX_NOTE, type Session, formatDuration } from "../lib/session";
+import { VoiceFigures } from "../components/VoiceFigures";
+import { MAX_NOTE, type Session } from "../lib/session";
 import type { Settings } from "../lib/storage";
-
-const ERRORS: Record<ListenError, [title: string, help: string]> = {
-  denied: [
-    "The microphone is blocked",
-    "Allow it for this site: tap the icon beside the web address, set Microphone to Allow, then try again.",
-  ],
-  missing: ["No microphone found", "Connect one, or check that it is switched on in your system settings, then try again."],
-  busy: ["Another app is using the microphone", "Close calls or recorders that may be using it, then try again."],
-  unsupported: ["This browser can't use the microphone here", "Open the page over https in a current version of Chrome, Edge, Firefox or Safari."],
-  lost: ["The microphone was disconnected", "Listening has stopped. Connect it again and start over."],
-  failed: ["The microphone didn't start", "Reload the page and try again. If it still fails, try another browser."],
-};
+import { useText } from "../lib/text";
 
 const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
 
@@ -36,27 +27,28 @@ interface ListenProps {
 }
 
 export function Listen({ listening, player, settings, onSettings, saved, onSave }: ListenProps) {
-  const { status, source, error, snapshot, finished, live, rays, start, stop } = listening;
+  const { t, num } = useText();
+  const { status, source, error, snapshot, finished, live, rays, track, start, stop } = listening;
   const on = status === "listening";
   const { hz, match, last, held } = snapshot;
 
   return (
     <div className="listen">
-      <section className="stage" aria-label="Pitch dial">
+      <section className="stage" aria-label={t.dial}>
         <Halo live={live} rays={rays} active={on} player={player}>
           {on && hz ? (
             <>
               <p className="reading">
-                {hz.toFixed(1)} <span>Hz</span>
+                {num(hz, 1)} <span>Hz</span>
               </p>
-              <p className="verdict">{match?.hit ? toneName(match.tone) : "\u00a0"}</p>
+              <p className="verdict">{match?.hit ? t.tones[match.tone]![0] : "\u00a0"}</p>
             </>
           ) : last ? (
             <div className="last">
               <p className="reading">
-                {last.hz.toFixed(1)} <span>Hz</span>
+                {num(last.hz, 1)} <span>Hz</span>
               </p>
-              <p className="verdict">Last heard</p>
+              <p className="verdict">{t.lastHeard}</p>
             </div>
           ) : (
             <Echo awake={on} />
@@ -66,14 +58,14 @@ export function Listen({ listening, player, settings, onSettings, saved, onSave 
 
       <section className="panel">
         {finished ? (
-          <Finished key={finished.startedAt} session={finished} saved={saved} onSave={onSave} onClose={listening.clearFinished} />
+          <Finished key={finished.startedAt} session={finished} track={track} saved={saved} onSave={onSave} onClose={listening.clearFinished} />
         ) : (
           <>
-            <Guidance listening={on} match={hz ? match : null} last={last} held={held} demo={source === "demo"} trouble={snapshot.trouble} octaves={settings.octaves} />
+            <Guidance listening={on} snapshot={snapshot} demo={source === "demo"} octaves={settings.octaves} />
             {error && (
               <div className="notice" role="alert">
-                <strong>{ERRORS[error][0]}</strong>
-                <p>{ERRORS[error][1]}</p>
+                <strong>{t.errors[error][0]}</strong>
+                <p>{t.errors[error][1]}</p>
               </div>
             )}
           </>
@@ -83,13 +75,13 @@ export function Listen({ listening, player, settings, onSettings, saved, onSave 
           {status === "idle" ? (
             <>
               <button className={finished && !saved ? "" : "primary"} onClick={() => start("microphone")}>
-                {finished ? "Listen again" : error ? "Try again" : "Start listening"}
+                {finished ? t.again : error ? t.retry : t.start}
               </button>
-              {!finished && <button onClick={() => start("demo")}>Watch a demo</button>}
+              {!finished && <button onClick={() => start("demo")}>{t.watchDemo}</button>}
             </>
           ) : (
             <button className="primary" onClick={stop}>
-              {status === "starting" ? "Cancel" : source === "demo" ? "End demo" : "Stop"}
+              {status === "starting" ? t.cancel : source === "demo" ? t.endDemo : t.stop}
             </button>
           )}
         </div>
@@ -97,15 +89,21 @@ export function Listen({ listening, player, settings, onSettings, saved, onSave 
         {on ? (
           <>
             {Object.keys(player.playing).length > 0 && source === "microphone" && (
-              <p className="small">A tone is playing. Use headphones, or the microphone will hear it too.</p>
+              <p className="small">{t.playingMeanwhile}</p>
             )}
             <h2>
-              {source === "demo" ? "Demo" : "This session"} <span className="clock">{clock(snapshot.seconds)}</span>
+              {source === "demo" ? t.demo : t.session} <span className="clock">{clock(snapshot.seconds)}</span>
             </h2>
+            <PitchChart track={track} voice={snapshot.voice} seconds={snapshot.seconds} live />
+            {snapshot.voice && <VoiceFigures voice={snapshot.voice} />}
             <Totals totals={snapshot.totals} all />
           </>
         ) : (
-          !finished && <p className="small">Tap a number on the halo to hear that tone. Sound is measured on this device: nothing is recorded or sent anywhere.</p>
+          !finished && (
+            <p className="small">
+              {t.about} {t.privacy}
+            </p>
+          )
         )}
 
         {!finished && <ChurchSounds player={player} />}
@@ -113,54 +111,49 @@ export function Listen({ listening, player, settings, onSettings, saved, onSave 
       </section>
 
       <p className="visually-hidden" aria-live="polite">
-        {on && match?.hit && held >= 0.5 ? `${match.tone} hertz` : ""}
+        {on && match?.hit && held >= 0.5 ? t.announce(match.tone) : ""}
       </p>
     </div>
   );
 }
 
-/** "528 Hz", or "528 Hz, one octave below at 264 Hz". */
-const toneAt = ({ tone, octave, target }: Match) =>
-  `${tone} Hz${octave ? `, ${octaveLabel(octave)} at ${+target.toFixed(1)} Hz` : ""}`;
-
 interface GuidanceProps {
   listening: boolean;
-  match: Match | null;
-  last: Heard | null;
-  held: number;
+  snapshot: Snapshot;
   demo: boolean;
-  trouble: "silent" | "unclear" | null;
   octaves: boolean;
 }
 
-function Guidance({ listening, match, last, held, demo, trouble, octaves }: GuidanceProps) {
-  let title = "Find the five tones";
-  let text = "Hum, sing, whistle or play a note, and the halo shows how close you are.";
-  if (listening && match) {
-    const where = match.octave ? `, ${octaveLabel(match.octave)}` : "";
+/** Advice on the note being held. Speech moves too fast for that, so it gets a summary that changes slowly. */
+function Guidance({ listening, snapshot, demo, octaves }: GuidanceProps) {
+  const { t, num, duration } = useText();
+  const { last, held, sung, voice, trouble } = snapshot;
+  const match = snapshot.match ?? last?.match;
+  const toneAt = ({ tone, octave, target }: Match) => t.toneAt(tone, octave, String(num(target, target % 1 ? 1 : 0)));
+
+  let [title, text] = t.ready;
+  if (listening && sung && match) {
     if (match.hit) {
-      title = `${match.tone} Hz${where}`;
-      text = held >= 0.5 ? `Held for ${formatDuration(held)}. Keep going.` : "That's it. Hold it there.";
+      title = `${match.tone} Hz${match.octave ? `, ${t.octave(match.octave)}` : ""}`;
+      text = held >= 0.5 ? t.held(duration(held)) : t.hit;
     } else {
       const distance = Math.abs(match.offset);
-      title = `Slide ${match.offset > 0 ? "down" : "up"} ${distance.toFixed(distance < 10 ? 1 : 0)} Hz`;
-      text = `The nearest tone is ${toneAt(match)}.`;
-      if (!octaves && distance > 150) text += " You can also count other octaves in the settings.";
+      title = t.slide(match.offset < 0, num(distance, distance < 10 ? 1 : 0));
+      text = t.nearest(toneAt(match));
+      if (!octaves && distance > 150) text += ` ${t.tryOctaves}`;
     }
-  } else if (last) {
-    title = `Last heard ${last.hz.toFixed(1)} Hz`;
-    text = last.match.hit ? `That was ${toneAt(last.match)}.` : `The nearest tone is ${toneAt(last.match)}.`;
-  } else if (listening && trouble === "silent") {
-    title = "Very little sound is coming in";
-    text = "Move closer to the microphone, or set its sensitivity to high below.";
-  } else if (listening && trouble === "unclear") {
-    title = "No clear note yet";
-    text = "There is sound, but no steady pitch. Try one long hum or whistle.";
+  } else if (listening && voice) {
+    title = t.typical(num(voice.typical));
+    text = `${t.usual(num(voice.low), num(voice.high))} ${t.holdOne}`;
+  } else if (listening && trouble) {
+    [title, text] = t[trouble];
   } else if (listening) {
-    title = demo ? "Starting the demo" : "Listening";
-    text = demo ? "" : "Hum, sing, whistle or play one steady note.";
+    [title, text] = demo ? [t.demoStarting, ""] : t.listening;
+  } else if (last) {
+    title = `${t.lastHeard} ${num(last.hz, 1)} Hz`;
+    text = last.match.hit ? t.was(toneAt(last.match)) : t.nearest(toneAt(last.match));
   }
-  if (demo && listening && match) text += " This is a made-up signal, not your microphone.";
+  if (demo && listening && match) text += ` ${t.demoNote}`;
   return (
     <div className="guidance">
       <h1>{title}</h1>
@@ -171,35 +164,40 @@ function Guidance({ listening, match, last, held, demo, trouble, octaves }: Guid
 
 interface FinishedProps {
   session: Session;
+  track: PitchTrack;
   saved: boolean;
   onSave: (session: Session) => boolean;
   onClose: () => void;
 }
 
-function Finished({ session, saved, onSave, onClose }: FinishedProps) {
+function Finished({ session, track, saved, onSave, onClose }: FinishedProps) {
+  const { t, num } = useText();
+  const { totals, voice } = session;
   const [note, setNote] = useState("");
   const [failed, setFailed] = useState(false);
   const withNote = { ...session, note: note.trim() };
   return (
     <div className="finished">
-      <h1>You held {session.totals.length === 1 ? "one tone" : `${session.totals.length} tones`}</h1>
-      <Totals totals={session.totals} />
+      <h1>{totals.length ? t.heldTones(totals.length) : t.typical(num(voice!.typical))}</h1>
+      <PitchChart track={track} voice={voice} seconds={session.seconds} />
+      {voice && <VoiceFigures voice={voice} />}
+      {totals.length > 0 && <Totals totals={totals} />}
       {saved ? (
         <p role="status">
-          Saved. <a href="#/journal">Open the journal</a>
+          {t.saved} <a href="#/journal">{t.openJournal}</a>
         </p>
       ) : (
         <>
-          <label htmlFor="note">Note</label>
-          <textarea id="note" rows={2} maxLength={MAX_NOTE} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Singing bowl, evening, kitchen" />
-          {failed && <p role="alert">This browser isn't letting the page store anything, so the session can't be saved. You can still share it as a link.</p>}
+          <label htmlFor="note">{t.note}</label>
+          <textarea id="note" rows={2} maxLength={MAX_NOTE} value={note} onChange={(e) => setNote(e.target.value)} placeholder={t.notePlaceholder} />
+          {failed && <p role="alert">{t.cantSave}</p>}
           <div className="actions">
             <button className="primary" onClick={() => setFailed(!onSave(withNote))}>
-              Save to journal
+              {t.save}
             </button>
             <ShareButton session={withNote} />
             <button className="quiet" onClick={onClose}>
-              Discard
+              {t.discard}
             </button>
           </div>
         </>
@@ -209,34 +207,36 @@ function Finished({ session, saved, onSave, onClose }: FinishedProps) {
 }
 
 function ChurchSounds({ player }: { player: Player }) {
+  const { t, num } = useText();
   return (
     <section className="church" aria-labelledby="church">
-      <h2 id="church">Sounds of the church</h2>
+      <h2 id="church">{t.churchTitle}</h2>
       <div className="church-grid">
-        {CHURCH_SOUNDS.map(({ id, hz, about, name, detail, bell }) => (
+        {CHURCH_SOUNDS.map(({ id, hz, about, bell }) => (
           <button key={id} aria-pressed={id in player.playing} onClick={() => player.toggle(id, hz, bell ?? "organ")}>
             <span className="church-hz">
-              {about && <span className="about">about </span>}
-              {hz} Hz
+              {about && <span className="about">{t.approx} </span>}
+              {num(hz, hz % 1 ? 1 : 0)} Hz
             </span>
-            <span className="church-name">{name}</span>
-            <span className="church-detail">{detail}</span>
+            <span className="church-name">{t.church[id]![0]}</span>
+            <span className="church-detail">{t.church[id]![1]}</span>
           </button>
         ))}
       </div>
       <p className="small">
-        Made by the app, not recordings. <a href="#/background">Where the numbers come from</a>
+        {t.churchNote} <a href="#/background">{t.churchSources}</a>
       </p>
     </section>
   );
 }
 
 function SettingsPanel({ settings, onChange }: { settings: Settings; onChange: (settings: Settings) => void }) {
+  const { t } = useText();
   return (
     <details className="settings">
-      <summary>Settings</summary>
+      <summary>{t.settings}</summary>
       <Choice
-        legend="How close counts"
+        legend={t.tolerance}
         value={settings.tolerance}
         options={[
           [2, "± 2 Hz"],
@@ -246,20 +246,20 @@ function SettingsPanel({ settings, onChange }: { settings: Settings; onChange: (
         onChange={(tolerance) => onChange({ ...settings, tolerance })}
       />
       <Choice
-        legend="Microphone sensitivity"
+        legend={t.sensitivity}
         value={settings.sensitivity}
         options={[
-          ["low", "Low"],
-          ["medium", "Medium"],
-          ["high", "High"],
+          ["low", t.low],
+          ["medium", t.medium],
+          ["high", t.high],
         ]}
         onChange={(sensitivity) => onChange({ ...settings, sensitivity })}
       />
       <label className="check">
         <input type="checkbox" checked={settings.octaves} onChange={(e) => onChange({ ...settings, octaves: e.target.checked })} />
         <span>
-          Count other octaves
-          <small>A low voice can hum 216 Hz for 432 Hz: the same note, one octave below.</small>
+          {t.octaves}
+          <small>{t.octavesHelp}</small>
         </span>
       </label>
     </details>

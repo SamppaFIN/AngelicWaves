@@ -1,4 +1,4 @@
-import { type Pitch, detectPitch, foldSpectrum, median } from "./pitch";
+import { type Pitch, PitchFollower, detectPitch, foldSpectrum } from "./pitch";
 import { TONES } from "./tones";
 
 export type Source = "microphone" | "demo";
@@ -19,7 +19,7 @@ export interface Reading extends Pitch {
 export class Listener {
   /** Loudness around the halo, 0..1 per ray. Updated in place. */
   readonly rays = new Float32Array(RAY_COUNT);
-  minLevel = 0.004;
+  minLevel = 0.002;
 
   #context: AudioContext | null = null;
   #stream: MediaStream | null = null;
@@ -94,7 +94,7 @@ export class Listener {
 
     const samples = new Float32Array(wave.fftSize);
     const decibels = new Float32Array(spectrum.frequencyBinCount);
-    let recent: number[] = [];
+    const follower = new PitchFollower();
     let last = 0;
 
     const tick = () => {
@@ -107,8 +107,7 @@ export class Listener {
       spectrum.getFloatFrequencyData(decibels);
       foldSpectrum(decibels, context.sampleRate, this.rays);
       const { hz, level } = detectPitch(samples, context.sampleRate, { minLevel: this.minLevel });
-      recent = hz ? [...recent.slice(-4), hz] : [];
-      this.onReading({ hz: median(recent), level, time, steady: recent.length >= 3 });
+      this.onReading({ ...follower.add(hz, time), level, time });
     };
     tick();
   }
@@ -123,7 +122,7 @@ export class Listener {
     const vibrato = new OscillatorNode(context, { frequency: 5 });
     vibrato.connect(new GainNode(context, { gain: 1.2 })).connect(voice.frequency);
     let step = 0;
-    const next = () => voice.frequency.setTargetAtTime(TONES[step++ % TONES.length]!.hz, context.currentTime, 0.3);
+    const next = () => voice.frequency.setTargetAtTime(TONES[step++ % TONES.length]!, context.currentTime, 0.3);
     next();
     this.#timer = window.setInterval(next, 5000);
     voice.start();
